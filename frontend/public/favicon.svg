@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <!-- Premium glowing crimson gradient -->
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E50914" />
+      <stop offset="50%" stop-color="#B20710" />
+      <stop offset="100%" stop-color="#141414" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#E50914" flood-opacity="0.4" />
+    </filter>
+  </defs>
+  
+  <!-- Outer ring representing bio-monitoring loop -->
+  <circle cx="50" cy="50" r="44" fill="none" stroke="#E50914" stroke-width="2" opacity="0.3" />
+  <circle cx="50" cy="50" r="44" fill="none" stroke="url(#glowGrad)" stroke-width="4" stroke-dasharray="270 90" stroke-linecap="round" transform="rotate(-45 50 50)" filter="url(#shadow)" />
+
+  <!-- Stylized water bloom wave / organic leaf shape that mimics the Netflix 'N' curve -->
+  <g transform="translate(10, 10) scale(0.8)">
+    <!-- Back Wave -->
+    <path d="M50,15 C20,45 20,70 50,90 C80,70 80,45 50,15 Z" fill="url(#glowGrad)" />
+    <!-- Front Wave Cut -->
+    <path d="M50,22 C30,48 30,70 50,86 C65,70 70,55 50,22 Z" fill="#FFFFFF" opacity="0.9" />
+    <!-- Dynamic particle nodes representing early warning data -->
+    <circle cx="50" cy="40" r="4" fill="#E50914" />
+    <circle cx="43" cy="55" r="3.5" fill="#E50914" />
+    <circle cx="57" cy="62" r="3" fill="#E50914" />
+  </g>
+</svg>

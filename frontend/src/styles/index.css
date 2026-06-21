@@ -1,0 +1,185 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Outfit', 'Archivo', sans-serif;
+    background: #141414;
+    color: #e5e5e5;
+    overflow-x: hidden;
+  }
+
+  /* Netflix Red Scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #141414;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #E50914;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #ff0f1b;
+  }
+}
+
+@layer components {
+  /* Netflix Dark Card Styling */
+  .glass-card {
+    background: #181818;
+    border: 1px solid #2f2f2f;
+    border-radius: 6px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  }
+
+  .glass-card-hover {
+    @apply glass-card transition-all duration-300 ease-out hover:scale-105 hover:bg-[#202020] hover:border-[#404040] hover:shadow-[0_12px_24px_rgba(0,0,0,0.8)];
+  }
+
+  /* Netflix Cinematic Crimson Text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-[#E50914] via-[#ff3b45] to-[#99060d] bg-clip-text text-transparent;
+  }
+
+  /* Netflix Original Dark Gradient */
+  .ocean-gradient {
+    background: linear-gradient(180deg, rgba(20, 20, 20, 0.5) 0%, #141414 100%),
+                radial-gradient(circle at top, #2b0305 0%, #141414 70%);
+  }
+
+  /* Netflix-style Buttons */
+  .btn-primary {
+    @apply px-7 py-2.5 bg-[#E50914] text-white font-bold rounded-md uppercase tracking-wider
+           hover:bg-[#ff0f1b] transition-all duration-200 
+           shadow-md shadow-[#E50914]/20 hover:shadow-[#E50914]/40 hover:scale-105 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply px-7 py-2.5 bg-[#808080]/30 text-white font-bold rounded-md uppercase tracking-wider
+           hover:bg-[#808080]/50 transition-all duration-200 hover:scale-105 active:scale-95;
+  }
+
+  .btn-netflix-billboard {
+    @apply px-8 py-3 bg-white text-black font-extrabold rounded-md flex items-center justify-center gap-3
+           hover:bg-white/80 transition-all duration-200 shadow-md hover:scale-105 active:scale-95;
+  }
+
+  .btn-netflix-info {
+    @apply px-8 py-3 bg-[#5a5a5a]/70 text-white font-extrabold rounded-md flex items-center justify-center gap-3
+           hover:bg-[#5a5a5a]/50 transition-all duration-200 hover:scale-105 active:scale-95;
+  }
+
+  /* Risk levels mapped to Netflix Crimson / Orange / White themes */
+  .risk-low {
+    @apply text-white bg-white/10 border-white/20;
+  }
+
+  .risk-medium {
+    @apply text-[#ff8a00] bg-[#ff8a00]/10 border-[#ff8a00]/30;
+  }
+
+  .risk-high {
+    @apply text-[#E50914] bg-[#E50914]/15 border-[#E50914]/40 alert-pulse;
+  }
+
+  .metric-card {
+    @apply glass-card p-6 flex flex-col gap-3 transition-all duration-300 hover:border-[#E50914] cursor-pointer;
+  }
+
+  /* Netflix Style Navbar Links */
+  .nav-link {
+    @apply text-[#e5e5e5] hover:text-[#b3b3b3] transition-colors duration-200 text-sm font-medium tracking-wide;
+  }
+
+  .nav-link-active {
+    @apply text-white font-bold pointer-events-none;
+  }
+
+  .section-title {
+    @apply text-2xl md:text-3xl font-bold text-white mb-6 uppercase tracking-wider relative pl-4 border-l-4 border-[#E50914];
+  }
+
+  .section-subtitle {
+    @apply text-[#808080] text-sm md:text-base max-w-2xl mt-1;
+  }
+
+  .alert-pulse {
+    animation: alertPulse 1.5s infinite;
+  }
+
+  @keyframes alertPulse {
+    0%, 100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 5px rgba(229, 9, 20, 0.4)); }
+    50% { transform: scale(0.99); opacity: 0.8; filter: drop-shadow(0 0 15px rgba(229, 9, 20, 0.8)); }
+  }
+
+  .water-shimmer {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(229, 9, 20, 0.08),
+      transparent
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .leaflet-container {
+    background: #181818 !important;
+    border-radius: 6px;
+    border: 1px solid #2f2f2f;
+  }
+}
+
+@layer utilities {
+  .text-shadow-netflix {
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.45);
+  }
+
+  .text-shadow-glow-red {
+    text-shadow: 0 0 15px rgba(229, 9, 20, 0.6);
+  }
+
+  .box-shadow-glow-red {
+    box-shadow: 0 0 30px rgba(229, 9, 20, 0.15);
+  }
+
+  /* Netflix Row Scroll */
+  .netflix-row {
+    @apply flex gap-4 overflow-x-auto py-4 px-2 scroll-smooth custom-scrollbar select-none;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(20, 20, 20, 0.8);
+    border-radius: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(229, 9, 20, 0.4);
+    border-radius: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(229, 9, 20, 0.8);
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://backend-liard-one-27.vercel.app/:path*"
+    }
+  ]
+}
