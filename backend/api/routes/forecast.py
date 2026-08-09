@@ -1,61 +1,58 @@
-from fastapi import APIRouter, Query
-from pydantic import BaseModel
-from datetime import datetime, timedelta
-import math, random
+from datetime import datetime
 
-router = APIRouter()
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
+from api.core.database import get_db
+from api.core.deps import accessible_pond_ids, ensure_pond_accessible, get_current_user
+from api.models.prediction import Forecast
+from api.models.user import User
+from api.schemas.forecast import ForecastOut, ForecastRequest
+from api.services import forecast_service
 
-class ForecastRequest(BaseModel):
-    temperature: float = 27.0
-    ph: float = 7.5
-    do: float = 6.0
-    nitrate: float = 1.5
-    phosphate: float = 0.25
-    turbidity: float = 12.0
-    salinity: float = 15.0
-    horizon_hours: int = 72
+router = APIRouter(prefix="/forecast", tags=["Forecast"])
 
 
-def _base_risk(params: dict) -> float:
-    temp_s = max(0, (params["temperature"] - 24) / 14)
-    do_s = max(0, (7 - params["do"]) / 7)
-    nitrate_s = min(1, params["nitrate"] / 8)
-    return min(0.9, temp_s * 0.3 + do_s * 0.35 + nitrate_s * 0.25 + 0.1)
+@router.post("/", response_model=ForecastOut, status_code=status.HTTP_201_CREATED)
+def create_forecast(
+    body: ForecastRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    if body.pond_id:
+        ensure_pond_accessible(db, user, body.pond_id)
+    data = forecast_service.generate_forecast(body.model_dump())
+    forecast = Forecast(
+        pond_id=body.pond_id,
+        generated_at=datetime.fromisoformat(data["generated_at"]),
+        horizon_hours=data["horizon_hours"],
+        model_used=data["model_used"],
+        model_version=data["model_version"],
+        data=data["data"],
+        summary=data["summary"],
+    )
+    db.add(forecast)
+    db.commit()
+    db.refresh(forecast)
+    out = ForecastOut.model_validate(forecast)
+    out.id = forecast.id
+    return out
 
 
-@router.post("/")
-def get_forecast(req: ForecastRequest):
-    """Generate hourly bloom risk forecast for the given horizon."""
-    base = _base_risk(req.dict())
-    now = datetime.utcnow()
-    points = []
-    for h in range(req.horizon_hours + 1):
-        # Simulate diurnal + growing trend
-        diurnal = math.sin(h / 12 * math.pi) * 0.08
-        trend = h * 0.003
-        noise = (random.random() - 0.5) * 0.08
-        risk = max(5, min(95, round((base + diurnal + trend + noise) * 100)))
-        points.append({
-            "hour": h,
-            "timestamp": (now + timedelta(hours=h)).isoformat(),
-            "bloom_risk": risk,
-            "risk_level": "Low" if risk < 30 else "Medium" if risk < 65 else "High",
-        })
-
-    summary = {
-        "24h": points[24]["bloom_risk"] if len(points) > 24 else None,
-        "48h": points[48]["bloom_risk"] if len(points) > 48 else None,
-        "72h": points[72]["bloom_risk"] if len(points) > 72 else None,
-        "peak": max(p["bloom_risk"] for p in points),
-        "peak_hour": max(points, key=lambda p: p["bloom_risk"])["hour"],
-    }
-
-    return {"forecast": points, "summary": summary, "generated_at": now.isoformat()}
-
-
-@router.get("/demo")
-def demo_forecast(hours: int = Query(72, le=168)):
-    """Demo forecast with default parameters."""
-    req = ForecastRequest(horizon_hours=hours)
-    return get_forecast(req)
+@router.get("/history", response_model=list[ForecastOut])
+def forecast_history(
+    pond_id: str | None = Query(default=None, max_length=36),
+    limit: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    ids = accessible_pond_ids(db, user)
+    stmt = select(Forecast).order_by(Forecast.generated_at.desc()).limit(limit)
+    if pond_id:
+        ensure_pond_accessible(db, user, pond_id)
+        stmt = stmt.where(Forecast.pond_id == pond_id)
+    elif ids:
+        stmt = stmt.where(Forecast.pond_id.in_(ids))
+    rows = db.scalars(stmt).all()
+    return [ForecastOut.model_validate(f) for f in rows]

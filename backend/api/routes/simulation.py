@@ -1,63 +1,71 @@
-from fastapi import APIRouter
-from pydantic import BaseModel
-import math
+from decimal import Decimal
+from datetime import datetime, timezone
 
-router = APIRouter()
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
 
+from api.core.database import get_db
+from api.core.deps import ensure_pond_accessible, get_current_user
+from api.models.prediction import SimulationResult
+from api.models.user import User
+from api.schemas.simulation import SimulationInput, SimulationOut, WhatIfRequest
+from api.services import simulation_service
 
-class SimulationInput(BaseModel):
-    temperature: float = 27.0
-    ph: float = 7.5
-    do: float = 6.0
-    nutrients: float = 5.0      # composite 0-10
-    feeding_rate: float = 5.0   # kg/day 0-10
-    aeration: float = 50.0      # % 0-100
-    circulation: float = 50.0   # % 0-100
-
-
-@router.post("/")
-def run_simulation(sim: SimulationInput):
-    temp_f = max(0, (sim.temperature - 24) / 14)
-    nutrient_f = sim.nutrients / 10
-    feeding_f = sim.feeding_rate / 10
-    aeration_m = sim.aeration / 100
-    circ_m = sim.circulation / 100
-
-    bloom_prob = int(min(95, max(5, round(
-        (temp_f * 0.25 + nutrient_f * 0.35 + feeding_f * 0.2) * 100
-        * (1 - aeration_m * 0.4) * (1 - circ_m * 0.2)
-    ))))
-
-    oxygen_risk = int(max(5, min(95, round(
-        65 - sim.aeration * 0.4 - sim.circulation * 0.2 + temp_f * 25
-    ))))
-
-    survival_prob = int(max(10, min(98, round(
-        92 - bloom_prob * 0.5 - oxygen_risk * 0.3
-    ))))
-
-    ecosystem_health = int(max(5, min(100, round(
-        (survival_prob + (100 - bloom_prob) + (100 - oxygen_risk)) / 3
-    ))))
-
-    return {
-        "inputs": sim.dict(),
-        "bloom_probability": bloom_prob,
-        "oxygen_depletion_risk": oxygen_risk,
-        "fish_survival_probability": survival_prob,
-        "ecosystem_health_score": ecosystem_health,
-        "risk_level": "Low" if bloom_prob < 30 else "Medium" if bloom_prob < 65 else "High",
-    }
+router = APIRouter(prefix="/simulation", tags=["Simulation"])
 
 
-@router.post("/whatif")
-def what_if(base: SimulationInput, scenario: str = "heatwave"):
-    """Apply a named what-if scenario on top of base parameters."""
-    modified = base.dict()
-    scenarios = {
-        "heatwave": {"temperature": base.temperature + 2},
-        "reduced_nutrients": {"nutrients": max(0, base.nutrients - 3), "feeding_rate": max(0, base.feeding_rate - 2)},
-        "high_aeration": {"aeration": min(100, base.aeration + 40), "circulation": min(100, base.circulation + 30)},
-    }
-    modified.update(scenarios.get(scenario, {}))
-    return run_simulation(SimulationInput(**modified))
+def _persist(db: Session, user: User, pond_id: str | None, scenario_name: str | None, inputs: dict, result: dict) -> SimulationResult:
+    sim = SimulationResult(
+        pond_id=pond_id,
+        user_id=user.id,
+        input_parameters=inputs,
+        bloom_probability=Decimal(result["bloom_probability"]),
+        oxygen_depletion_risk=Decimal(result["oxygen_depletion_risk"]),
+        fish_survival_probability=Decimal(result["fish_survival_probability"]),
+        ecosystem_health_score=Decimal(result["ecosystem_health_score"]),
+        risk_level=result["risk_level"],
+        scenario_name=scenario_name,
+        created_at=datetime.now(timezone.utc),
+    )
+    db.add(sim)
+    db.commit()
+    db.refresh(sim)
+    return sim
+
+
+def _to_out(sim: SimulationResult, inputs: dict) -> SimulationOut:
+    return SimulationOut(
+        id=sim.id,
+        pond_id=sim.pond_id,
+        scenario_name=sim.scenario_name,
+        inputs=inputs,
+        bloom_probability=sim.bloom_probability,
+        oxygen_depletion_risk=sim.oxygen_depletion_risk,
+        fish_survival_probability=sim.fish_survival_probability,
+        ecosystem_health_score=sim.ecosystem_health_score,
+        risk_level=sim.risk_level,
+    )
+
+
+@router.post("/", response_model=SimulationOut)
+def run_simulation(
+    body: SimulationInput,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    result = simulation_service.run_simulation(body.model_dump())
+    inputs = body.model_dump()
+    sim = _persist(db, user, None, None, inputs, result)
+    return _to_out(sim, inputs)
+
+
+@router.post("/whatif", response_model=SimulationOut)
+def run_whatif(
+    body: WhatIfRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    applied = simulation_service.apply_scenario(body.base.model_dump(), body.scenario)
+    result = simulation_service.run_simulation(applied)
+    sim = _persist(db, user, None, body.scenario, body.base.model_dump(), result)
+    return _to_out(sim, applied)

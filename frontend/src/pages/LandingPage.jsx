@@ -103,7 +103,7 @@ export default function LandingPage() {
           </span>
         </div>
         <button 
-          onClick={() => navigate('/dashboard')} 
+          onClick={() => navigate('/login')} 
           className="px-5 py-2.5 bg-[#E50914] hover:bg-[#ff0f1b] text-white font-bold text-xs rounded transition-all duration-200 uppercase tracking-wider min-h-[44px] flex items-center justify-center"
         >
           Enter App
@@ -152,7 +152,7 @@ export default function LandingPage() {
           {/* Billboard Buttons - Touch friendly and flex-wrap */}
           <motion.div variants={fadeUp} className="flex flex-row flex-wrap w-full justify-start items-center gap-3 sm:gap-4">
             <button 
-              onClick={() => navigate('/dashboard')} 
+              onClick={() => navigate('/login')} 
               className="btn-netflix-billboard hover:scale-105 transition-transform min-h-[44px] text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3"
             >
               <span className="text-base">▶</span> Mission Control
@@ -286,7 +286,7 @@ export default function LandingPage() {
                 key={i}
                 className="glass-card-hover p-4 sm:p-5 flex flex-col justify-between items-start aspect-[2/3] cursor-pointer hover:border-[#E50914] hover:shadow-[0_8px_20px_rgba(229,9,20,0.2)] group"
                 initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i}
-                onClick={() => navigate('/dashboard')}
+                onClick={() => navigate('/login')}
               >
                 <div className="text-3xl sm:text-4xl mb-4 group-hover:scale-110 transition-transform">{item.icon}</div>
                 <div className="mt-auto w-full">
@@ -308,7 +308,7 @@ export default function LandingPage() {
           </p>
           <div className="pt-4">
             <button 
-              onClick={() => navigate('/dashboard')} 
+              onClick={() => navigate('/login')} 
               className="px-8 py-4 bg-[#E50914] hover:bg-[#ff0f1b] text-white font-extrabold text-sm sm:text-base rounded shadow-xl shadow-[#E50914]/20 hover:shadow-[#E50914]/40 hover:scale-105 active:scale-95 transition-all duration-200 uppercase tracking-widest min-h-[44px]"
             >
               Start Mission Control

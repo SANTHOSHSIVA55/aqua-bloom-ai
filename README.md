@@ -2,7 +2,23 @@
 
 ### Intelligent Harmful Algal Bloom Early Warning & Aquaculture Decision Support System
 
-> **AI-Powered Aquaculture Safety**: Predict, simulate, and prevent harmful algal bloom (HAB) events using advanced machine learning, digital twins, and a state-of-the-art interactive cockpit.
+> **AI-Powered Aquaculture Safety**: Predict, simulate, and prevent harmful algal bloom (HAB) events using a trained Random Forest model, digital twins, real-time telemetry, and a Netflix-inspired dark cockpit.
+
+---
+
+## 🔐 Authentication
+
+The app now requires authentication. Every API route (except `/auth/*` and `/health`) is protected by JWT access tokens with refresh-token rotation.
+
+**Seeded demo accounts** (created automatically on first startup with `SEED_DEMO_DATA=true`):
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| Admin | `admin@aquabloom.ai` | `Admin!1234` |
+| Owner | `owner@aquabloom.ai` | `Owner!1234` |
+| Operator | `operator@aquabloom.ai` | `Operator!1234` |
+
+The Login page includes one-click fill buttons for these accounts. Admins can resolve alerts; Owners/Operators get read-mostly access.
 
 ---
 
@@ -18,29 +34,25 @@
 
 ## 🎨 Design System & User Experience
 
-AquaBloom AI has been upgraded to a **Premium Netflix-inspired Dark UI** featuring cutting-edge glassmorphic design and complete responsiveness:
+Premium **Netflix-inspired Dark UI** with glassmorphic cards, a signature crimson (`#E50914`) early-warning accent, and full responsiveness:
 
-*   **Vibrant Dark Aesthetic**: Deep-space/dark-ocean slate background (`#020617` / `#090d16`) contrasted with a signature glowing crimson (`#E50914`) early-warning color scheme.
-*   **Glassmorphism**: Semi-transparent card overlays, sleek border gradients, and backdrops filtered with blur to emphasize high-priority telemetry.
-*   **Fully Responsive & Adaptive**: Designed mobile-first and optimized across all major breakpoints:
-    *   **Mobile (320px–480px)**: Collapsible navbar with responsive hamburger menu, wrap-around controls, stacked metric cards, and scrolling database logs.
-    *   **Tablet & Laptop (481px–1024px)**: Fluid 2-column dashboard splits, scaling SVG charts, and interactive map sidebars.
-    *   **Desktop & Widescreen (1025px+)**: Wide layouts with fully rendered gauges, 3D Canvas visualizers, and side-by-side analytics.
-*   **Touch-Friendly Elements**: All buttons, inputs, and interactive targets adhere to a minimum size of `44px` with clear active/hover styles.
-*   **Fluid Typography**: Heading and billboard elements scale fluidly using CSS `clamp()` (e.g., `font-size: clamp(2rem, 6vw, 5rem)`).
-*   **Premium Iconography & Favicon**: Custom-crafted SVG favicon depicting a bio-monitoring loop combined with a glowing organic wave mimicking a digital 'N' curve.
+- Deep-space/dark-ocean backgrounds (`#141414`) with glowing red alerts and amber warnings.
+- Glassmorphism card overlays and backdrop blur for high-priority telemetry.
+- Touch-friendly targets (minimum `44px`), fluid `clamp()` typography, custom favicon.
+- Route-level lazy loading with Vite manual chunks (`vendor-three`, `vendor-charts`, …).
 
 ---
 
 ## 🚀 Core Features
 
-1.  **📊 Real-time Dashboard**: Live sensor data streams for Temperature, pH, Dissolved Oxygen (DO), Nitrates, Phosphates, Turbidity, and Salinity.
-2.  **🔮 AI Bloom Prediction**: A supervised Random Forest classifier calculates the risk of algal blooms (0-100%) and categorizes the threat level (Low, Moderate, High, Critical) with a rule-based fallback.
-3.  **📈 72-Hour Risk Forecast**: Dynamic time-series heatmaps and trend lines projecting risk parameters over the upcoming 3 days.
-4.  **🌊 Digital Twin Simulation**: A interactive 3D Pond visualizer allowing operators to run "what-if" scenarios (e.g., adjusting temperature or chemical levels) to observe virtual bloom responses.
-5.  **🗺️ Interactive Pond Risk Map**: Leaflet-powered geographical mapping of multiple aquaculture facilities, colored dynamically by real-time risk levels.
-6.  **🔔 Smart Multi-level Alerts**: System triggers immediate notifications (Info, Warning, Critical) based on telemetry threshold violations and prediction models.
-7.  **📉 Historical Analytics**: Multi-variable correlation matrices and seasonal trend graphs for deep analytical insight.
+1. **🔐 JWT Auth** — register/login with refresh-token rotation, role-based UI, protected routes, automatic session restore.
+2. **📊 Real-time Dashboard** — live telemetry (Temp, pH, DO, Nitrates, Phosphates, Turbidity, Salinity), Threat Level gauge, radar of parameter health, recent event stream.
+3. **🔮 AI Bloom Prediction** — trained Random Forest (`bloom_model.pkl`) returns bloom probability, risk level, growth rate, dominant factor, confidence, and recommendations with real feature importances.
+4. **📈 72-Hour Risk Forecast** — hourly risk trajectory with threshold reference lines (30/55/75), driver trends, and intensity matrix.
+5. **🌊 Digital Twin Simulation** — 3D pond visualizer + debounced parameter runs and "what-if" scenarios (heatwave, reduced nutrients, high aeration).
+6. **🗺️ Interactive Pond Risk Map** — Leaflet map of real pond coordinates, color-coded by live risk, with per-pond detail panel.
+7. **🔔 Smart Alerts** — threshold-based alerts with unread badges, mark-as-read, resolve (role-gated), admin delete.
+8. **📉 Historical Analytics** — KPIs, monthly bloom trends, seasonal distribution, nitrate→bloom correlation scatter, recent alert log.
 
 ---
 
@@ -48,49 +60,38 @@ AquaBloom AI has been upgraded to a **Premium Netflix-inspired Dark UI** featuri
 
 ```
 aqua-bloom-ai/
-├── frontend/                   # React 18 + Vite 5 + Tailwind CSS
+├── frontend/                   # React 18 + Vite 5 + Tailwind + React Query
 │   ├── src/
+│   │   ├── api/                # axios client (token refresh), API facade, auth API
 │   │   ├── components/
-│   │   │   ├── dashboard/      # Unified layout, Navbar (hamburger enabled), Metric cards
-│   │   │   └── charts/         # Responsive Recharts templates & RiskGauge SVGs
-│   │   ├── pages/
-│   │   │   ├── LandingPage.jsx      # Cinematic hero section, features, CTA
-│   │   │   ├── Dashboard.jsx        # Sensor dashboard & real-time telemetry
-│   │   │   ├── Prediction.jsx       # Interactive AI forecasting parameters
-│   │   │   ├── Forecast.jsx         # 72-hour risk forecast heatmaps
-│   │   │   ├── Simulation.jsx       # Digital Twin pond simulator with 3D Canvas
-│   │   │   ├── RiskMap.jsx          # Leaflet map displaying spatial pond threats
-│   │   │   ├── Analytics.jsx        # Historical data analytics & tables
-│   │   │   └── AlertsPage.jsx       # Alert rule configuration & logs
-│   │   └── main.jsx
-│   ├── public/                 # Static assets (including premium favicon.svg)
-│   ├── tailwind.config.js       # Ocean-dark & Netflix-crimson design configuration
-│   └── vercel.json              # Client routing redirect configurations
+│   │   │   ├── auth/           # ProtectedRoute
+│   │   │   ├── charts/         # Recharts templates & RiskGauge SVG
+│   │   │   ├── dashboard/      # Navbar, PondSelector
+│   │   │   └── ui/             # Loading / ErrorState / EmptyState / Toast / ConfirmDialog
+│   │   ├── context/            # AuthContext (login/register/logout/session restore)
+│   │   ├── hooks/              # React Query hooks + query keys (single source)
+│   │   ├── pages/              # Landing, Login, Dashboard, Prediction, Forecast,
+│   │   │                       #   Simulation, RiskMap, Analytics, AlertsPage, NotFound
+│   │   ├── utils/              # risk taxonomy + format helpers
+│   │   └── test/               # Vitest setup
+│   ├── .env.example            # VITE_API_URL
+│   └── vite.config.js          # dev proxy /api -> :8000, manual chunks, vitest config
 │
-├── backend/                    # Python FastAPI REST API
-│   ├── main.py                 # Core application router and CORS middleware
-│   ├── vercel.json              # Serverless function configuration for Vercel
-│   └── api/
-│       ├── routes/              # Modular API endpoints
-│       │   ├── predict.py       # ML predictive engine
-│       │   ├── forecast.py      # Multi-day forecasting trends
-│       │   ├── simulation.py    # Digital Twin sandbox logic
-│       │   ├── sensor_data.py   # Database/mock sensor log queries
-│       │   ├── history.py       # Historical analysis dataset logs
-│       │   └── alerts.py        # Real-time alert handlers
-│       └── services/            # Core business logic handlers
+├── backend/                    # FastAPI + SQLAlchemy REST API
+│   ├── main.py                 # app factory, routers, CORS
+│   ├── api/
+│   │   ├── core/               # config, security (JWT), rate limiting, risk thresholds
+│   │   ├── models/             # SQLAlchemy: User, Pond, Telemetry, Prediction, Alert
+│   │   ├── routes/             # auth, ponds, sensor-data, predictions, forecast,
+│   │   │                       #   simulation, alerts, analytics, health
+│   │   ├── schemas/            # Pydantic request/response models
+│   │   └── services/           # model, prediction, forecast, simulation, alert,
+│   │                           #   telemetry, analytics, seed
+│   └── tests/                  # pytest suite (42 tests)
 │
-├── ml_model/                   # Machine Learning Models & Training
-│   ├── training/               # Scikit-learn Random Forest model trainer
-│   │   └── train_model.py
-│   └── models/                 # Serialized model pickle files
-│
-├── database/                   # Database schemas
-│   └── schema.sql              # PostgreSQL structure (Ponds, Telemetry, Alerts)
-│
-└── demo_dataset/               # Synthetic Data & Generators
-    ├── generate_dataset.py     # Generates customized water quality CSVs
-    └── pond_data.csv           # Base CSV dataset used for ML training
+├── ml_model/                   # training scripts + serialized model/scaler
+├── database/                   # Postgres schema
+└── demo_dataset/               # synthetic telemetry generators for training
 ```
 
 ---
@@ -100,120 +101,99 @@ aqua-bloom-ai/
 | Attribute | Specification |
 | :--- | :--- |
 | **Model Class** | Random Forest Classifier (`scikit-learn`) |
-| **Features Analyzed** | Temperature (°C), pH, Dissolved Oxygen (mg/L), Nitrate (mg/L), Phosphate (mg/L), Turbidity (NTU), Salinity (ppt) |
-| **Output Metrics** | Bloom probability (0–100%), Risk Level (Low/Moderate/High/Critical), Estimated Growth Rate |
-| **Model Accuracy** | ~94% ROC-AUC on simulated datasets |
-| **Fallback Protocol** | Automatic transition to heuristic rule-based logic if ML pickle is unavailable |
+| **Features** | Temperature, pH, DO, Nitrate, Phosphate, Turbidity, Salinity |
+| **Output** | Bloom probability (0–100%), Risk Level, Growth Rate, Dominant Factor, Confidence, Recommendations |
+| **Risk Thresholds** | Low `<30` · Medium `<55` · High `<75` · Critical `≥75` |
+| **Fallback** | Heuristic rule-based scoring when the pickle is unavailable |
+
+`GET /health/` exposes model info and real feature importances, rendered as a bar chart on the Prediction page.
 
 ---
 
 ## 📡 API Reference
 
-Interactive Swagger documentation is available at `/docs` when running the backend.
+Interactive Swagger docs at `/docs` when running locally. All endpoints except `/auth/*` and `/health/` require `Authorization: Bearer <access_token>`.
 
-| Method | Endpoint | Description | Payload Example |
-| :---: | :--- | :--- | :--- |
-| `POST` | `/api/predict` | Computes bloom probability and risk details | `{ "temperature": 28.5, "ph": 8.2, "do_level": 4.5, "nitrate": 15.0, "phosphate": 2.5, "turbidity": 45.0, "salinity": 12.0 }` |
-| `POST` | `/api/forecast` | Returns 72-hour hourly risk coordinates | `{ "pond_id": 1, "days": 3 }` |
-| `POST` | `/api/simulation` | Simulates biological twin results | `{ "temperature": 31.0, "nitrate": 20.0, "days": 7 }` |
-| `POST` | `/api/sensor-data` | Logs fresh pond sensor records | `{ "pond_id": 1, "temperature": 27.2, "ph": 7.9 }` |
-| `GET` | `/api/alerts` | Fetches active and resolved notifications | *None* |
-| `POST` | `/api/alerts/trigger` | Manually prompts alert validation | `{ "pond_id": 1 }` |
+| Method | Endpoint | Description |
+| :---: | :--- | :--- |
+| `POST` | `/auth/register` | Create account → returns `user` + tokens |
+| `POST` | `/auth/login` | Log in → returns `user` + tokens |
+| `POST` | `/auth/refresh` | Rotate access token with `refresh_token` |
+| `GET` | `/auth/me` | Current user |
+| `POST` | `/auth/logout` | Revoke refresh token |
+| `GET` | `/ponds/` | Ponds with `lat/lng`, latest telemetry, `bloom_probability`, `risk_level` |
+| `GET` | `/sensor-data/stream` | Telemetry history (newest-first) |
+| `GET` | `/sensor-data/latest` | Latest reading per pond |
+| `POST` | `/predictions/` | Run bloom prediction |
+| `POST` | `/forecast/` | Hourly risk forecast (`horizon_hours`: 24/48/72) |
+| `POST` | `/simulation/` | Digital twin parameter run |
+| `POST` | `/simulation/whatif` | Scenario comparison |
+| `GET` | `/alerts/` | Alert list + unread count |
+| `PATCH` | `/alerts/{id}` | Mark read / resolve |
+| `DELETE` | `/alerts/{id}` | Admin delete |
+| `GET` | `/analytics/kpis` | Dashboard KPIs |
+| `GET` | `/analytics/monthly` | Monthly bloom risk trend |
+| `GET` | `/analytics/seasonal` | Seasonal risk distribution |
+| `GET` | `/analytics/correlations` | Nitrate/phosphate vs bloom scatter |
+| `GET` | `/analytics/recent-alerts` | Recent event stream |
+| `GET` | `/health/` | Model + system health |
 
 ---
 
-## 🛠️ Local Development & Quick Start
+## 🛠️ Local Development
 
 ### Prerequisites
-*   **Node.js** (v18+ recommended)
-*   **Python** (v3.9+ recommended)
-*   **PostgreSQL** (Optional, falls back to in-memory datasets)
+- Node.js 18+ · Python 3.10+
 
----
-
-### Step 1: Backend Setup
-1.  Navigate into the `backend/` directory:
-    ```bash
-    cd backend
-    ```
-2.  Create a virtual environment and activate it:
-    ```bash
-    python -m venv venv
-    # On Windows:
-    .\venv\Scripts\activate
-    # On macOS/Linux:
-    source venv/bin/activate
-    ```
-3.  Install dependencies:
-    ```bash
-    pip install -r requirements.txt
-    ```
-4.  Launch the FastAPI server:
-    ```bash
-    uvicorn main:app --reload --port 8000
-    ```
-    *   The API server will start at: `http://localhost:8000`
-    *   Swagger documentation is at: `http://localhost:8000/docs`
-
----
-
-### Step 2: ML Model Training (Optional)
-If you wish to retrain the Random Forest model:
-1.  Navigate to `demo_dataset/` and generate synthetic telemetry data:
-    ```bash
-    cd demo_dataset
-    python generate_dataset.py
-    ```
-2.  Navigate to `ml_model/training/` and run the training script:
-    ```bash
-    cd ../ml_model/training
-    python train_model.py
-    ```
-    *   This outputs a fresh model file to `ml_model/models/bloom_model.pkl`.
-
----
-
-### Step 3: Frontend Setup
-1.  Navigate to the `frontend/` directory:
-    ```bash
-    cd ../../frontend
-    ```
-2.  Install packages:
-    ```bash
-    npm install
-    ```
-3.  Start the development server:
-    ```bash
-    npm run dev
-    ```
-    *   Open your browser and navigate to: `http://localhost:5173` (or the port indicated in your console).
-
----
-
-### Step 4: Database Import (Optional)
-To initialize the PostgreSQL database schema locally:
-```bash
-createdb aquabloom
-psql aquabloom < database/schema.sql
-```
-
----
-
-## 🚀 Deployment Instructions
-
-### Frontend (Vercel)
-Install the Vercel CLI or deploy via Github integration:
-```bash
-cd frontend
-vercel --prod
-```
-
-### Backend (Vercel)
-FastAPI is configured to run as a serverless function on Vercel:
+### 1. Backend
 ```bash
 cd backend
-vercel --prod
+python -m venv venv
+# Windows: .\venv\Scripts\activate   |   macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
 ```
+- API: `http://localhost:8000` · Swagger: `http://localhost:8000/docs`
+- Default DB is SQLite (`./aquabloom.db`); demo data seeds automatically on first run.
+- Optional: copy `backend/.env.example` → `backend/.env` to override `DATABASE_URL`, `JWT_SECRET`, seed passwords, etc.
+
+### 2. Frontend
+```bash
+cd frontend
+npm install
+cp .env.example .env   # VITE_API_URL=/api (uses the Vite proxy below)
+npm run dev
+```
+- Open `http://localhost:3000`. The Vite dev server proxies `/api` → `http://localhost:8000`.
+
+### 3. Retrain the model (optional)
+```bash
+cd demo_dataset && python generate_dataset.py
+cd ../ml_model/training && python train_model.py
+```
+Outputs a fresh `ml_model/models/bloom_model.pkl`.
+
+---
+
+## ✅ Tests & CI
+
+```bash
+# Backend (from backend/)
+.\venv\Scripts\python.exe -m pytest tests -q
+
+# Frontend (from frontend/)
+npm run test        # Vitest: risk taxonomy, formatting, API client, auth context
+npm run build       # production build (type/compile check)
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs backend `pytest` + frontend `build`/`test` on every push/PR.
+
+---
+
+## 🚀 Deployment
+
+- **Frontend**: `cd frontend && vercel --prod`. Configure `VITE_API_URL` to the deployed backend origin.
+- **Backend**: `cd backend && vercel --prod`. FastAPI runs as a serverless function; use a managed Postgres and set `DATABASE_URL`/`JWT_SECRET` as env vars.
 
 ---
 

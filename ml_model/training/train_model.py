@@ -1,6 +1,7 @@
 """
 AquaBloom AI – ML Model Training Script
 Trains a Random Forest classifier on synthetic pond data.
+Artifacts are written to backend/api/models (the single location the API reads).
 Run: python train_model.py
 """
 import os
@@ -14,7 +15,8 @@ from sklearn.preprocessing import StandardScaler
 import joblib
 
 FEATURES = ["temperature", "ph", "do", "nitrate", "phosphate", "turbidity", "salinity"]
-OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "../models")
+# Single canonical artifact location consumed by the API (see api/core/config.py).
+OUTPUT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../backend/api/models"))
 DATA_PATH = os.path.join(os.path.dirname(__file__), "../../demo_dataset/pond_data.csv")
 
 
