@@ -92,7 +92,9 @@ export default function Analytics() {
               <div className="bg-black/40 border border-[#1f1f1f] rounded p-3">
                 <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Period</p>
                 <p className="text-[10px] font-bold text-white mt-1 uppercase">
-                  {global.data.observation_period?.start ? `${global.data.observation_period.start} → ${global.data.observation_period.end || '—'}` : '—'}
+                  {global.data.observation_period?.start
+                    ? `${formatDateTime(global.data.observation_period.start)} → ${formatDateTime(global.data.observation_period.end || global.data.observation_period.start)}`
+                    : '—'}
                 </p>
               </div>
             </div>

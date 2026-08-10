@@ -1,5 +1,4 @@
 from datetime import date, datetime
-from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -79,6 +78,8 @@ class DatasetDetailOut(DatasetSummaryOut):
 
 
 class MapLocationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     name: str
     dataset_id: str
@@ -88,9 +89,9 @@ class MapLocationOut(BaseModel):
     country_name: str
     region: str | None
     location_type: str
-    latitude: Decimal
-    longitude: Decimal
-    area_ha: Decimal | None
+    latitude: float
+    longitude: float
+    area_ha: float | None
 
 
 class CountrySummary(BaseModel):

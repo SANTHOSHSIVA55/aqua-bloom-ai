@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Float, MeshDistortMaterial, Stars, PerspectiveCamera } from '@react-three/drei'
+import { useGlobalAnalytics } from '../hooks/queries'
+import { formatNumber } from '../utils/format'
 
 // --- 3D Scene Components ---
 function FloatingCells() {
@@ -74,23 +76,44 @@ const stagger = {
 }
 
 const features = [
-  { icon: '🧠', title: 'AI Diagnostics', desc: 'Random Forest models predict harmful algal blooms with 94% accuracy using real-time parameter checks.' },
-  { icon: '⏱️', title: 'Risk Projections', desc: '72-hour risk forecasts with time-series modeling — know the threat window before it arrives.' },
+  { icon: '🧠', title: 'AI Diagnostics', desc: 'Random Forest models estimate harmful algal bloom probability from live water-quality parameters.' },
+  { icon: '⏱️', title: 'Risk Projections', desc: 'Hourly risk forecasts up to 72 hours ahead, with threshold reference lines for the threat window.' },
   { icon: '🌐', title: 'Digital Twin Sim', desc: 'Virtual 3D pond simulates ecosystem responses to temperature, pH, and nutrient spikes.' },
   { icon: '🔔', title: 'Smart Incident Logs', desc: 'Multi-level alert log registers environmental threshold breaches in real-time.' },
-  { icon: '🗺️', title: 'Geo-Network Map', desc: 'Interactive geographic risk maps with color-coded alerts across all monitored pond locations.' },
+  { icon: '🗺️', title: 'Geo-Network Map', desc: 'Research map plots only real published coordinates from verified global datasets.' },
   { icon: '📈', title: 'Intelligence Center', desc: 'Deep analytics engine visualizes seasonal telemetry patterns and nutrient correlations.' },
 ]
 
-const impacts = [
-  { value: '$10B+', label: 'Global Annual Loss' },
-  { value: '40%', label: 'Affected Farms' },
-  { value: '72hr', label: 'Warning Window' },
-  { value: '94%', label: 'AI Accuracy' },
+const RESEARCH_HEADLINE = [
+  { icon: '📚', title: 'Verified Research Datasets', desc: 'Five real public aquaculture datasets (Bangladesh, Colombia, Indonesia, India, Morocco) imported with full provenance — DOIs, licenses, authors, collection periods.' },
+  { icon: '🔎', title: 'Honest Data, Never Invented', desc: 'No fabricated ponds, coordinates, timestamps, or sensor readings. Sources without published timestamps store NULL, and historical records are never relabeled as live.' },
+  { icon: '🛡️', title: 'Live-Derived Analytics', desc: 'Every KPI, count, and quality statistic is computed live from PostgreSQL at request time — nothing hardcoded, nothing randomized.' },
 ]
 
 export default function LandingPage() {
   const navigate = useNavigate()
+  const { data: global } = useGlobalAnalytics()
+  const hasGlobal = Boolean(global)
+
+  const globalStats = hasGlobal
+    ? [
+        { value: formatNumber(global.total_datasets), label: 'Verified Datasets' },
+        { value: formatNumber(global.total_observations), label: 'Observations' },
+        { value: formatNumber(global.total_locations), label: 'Sample Sites' },
+        { value: formatNumber(global.by_country?.length ?? 0), label: 'Countries' },
+      ]
+    : [
+        { value: '…', label: 'Verified Datasets' },
+        { value: '…', label: 'Observations' },
+        { value: '…', label: 'Sample Sites' },
+        { value: '…', label: 'Countries' },
+      ]
+
+  const period = global?.observation_period || null
+  const periodLabel =
+    period?.start && period?.end
+      ? `${new Date(period.start).getFullYear()} → ${new Date(period.end).getFullYear()}`
+      : '—'
 
   return (
     <div className="min-h-screen bg-[#141414] text-white overflow-x-hidden relative scroll-smooth font-sans">
@@ -171,9 +194,9 @@ export default function LandingPage() {
             </a>
           </motion.div>
 
-          {/* Mini Stats Banner */}
+          {/* Mini Stats Banner — live from PostgreSQL */}
           <motion.div variants={fadeUp} className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-8 mt-12 pt-8 border-t border-white/10 w-full max-w-xl">
-            {impacts.map((item, i) => (
+            {globalStats.map((item, i) => (
               <div key={i} className="group">
                 <div className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#E50914] mb-1 group-hover:scale-105 transition-transform">
                   {item.value}
@@ -230,13 +253,13 @@ export default function LandingPage() {
                 <span className="text-[#E50914]">Secure the Harvest.</span>
               </h2>
               <p className="text-[#808080] text-sm sm:text-base leading-relaxed mb-8">
-                AquaBloom AI ingests real-time IoT telemetry and applies advanced Machine Learning models to identify bloom conditions 72 hours before visible signs appear.
+                AquaBloom AI ingests IoT telemetry and applies trained Machine Learning models to forecast bloom risk up to 72 hours ahead from live water-quality readings.
               </p>
 
               <div className="space-y-4">
                 {[
                   'Real-time parameter ingestion (Temp, DO, pH, Nutrients)',
-                  '72-hour risk forecasting via LSTM neural networks',
+                  'Hourly risk forecasting up to 72 hours from trained Random Forest models',
                   'Automated mitigation advisories & alerts log',
                   'Digital Twin visual simulations'
                 ].map((item, i) => (
@@ -251,27 +274,67 @@ export default function LandingPage() {
             </motion.div>
 
             <motion.div className="space-y-6 w-full" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-              {[
-                { label: 'AI Prediction Accuracy', value: 94, color: 'from-[#E50914] to-[#B20710]', glow: 'shadow-[#E50914]/30' },
-                { label: 'Early Warning Window', value: 100, display: '72 hours', color: 'from-[#ff8a00] to-[#E50914]', glow: 'shadow-[#ff8a00]/30' },
-                { label: 'Data Processing Speed', value: 98, display: '< 100ms', color: 'from-[#E50914] to-[#B20710]', glow: 'shadow-[#E50914]/30' },
-              ].map((item, i) => (
-                <motion.div key={i} variants={fadeUp} className="glass-card p-5 sm:p-6">
-                  <div className="flex justify-between items-end mb-3">
-                    <span className="text-slate-300 text-xs sm:text-sm font-bold tracking-wide">{item.label}</span>
-                    <span className="text-xl sm:text-2xl font-black text-white">{item.display || `${item.value}%`}</span>
-                  </div>
-                  <div className="h-2 bg-[#2c2c2c] rounded-full overflow-hidden">
-                    <motion.div
-                      className={`h-full rounded-full bg-gradient-to-r ${item.color} shadow-lg ${item.glow}`}
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${item.value}%` }}
-                      transition={{ duration: 1.2, delay: i * 0.1, ease: "easeOut" }}
-                    />
-                  </div>
+              {hasGlobal ? (
+                [
+                  { label: 'Verified Research Datasets', value: formatNumber(global.total_datasets) },
+                  { label: 'Imported Observations', value: formatNumber(global.total_observations) },
+                  { label: 'Sample Locations', value: formatNumber(global.total_locations) },
+                  { label: 'Collection Coverage', value: periodLabel },
+                ].map((item, i) => (
+                  <motion.div key={i} variants={fadeUp} className="glass-card p-5 sm:p-6">
+                    <div className="flex justify-between items-end mb-2">
+                      <span className="text-slate-300 text-xs sm:text-sm font-bold tracking-wide">{item.label}</span>
+                      <span className="text-xl sm:text-2xl font-black text-[#E50914]">{item.value}</span>
+                    </div>
+                  </motion.div>
+                ))
+              ) : (
+                <motion.div variants={fadeUp} className="glass-card p-5 sm:p-6 text-[10px] text-slate-500 font-bold uppercase tracking-widest">
+                  Loading live research metrics…
                 </motion.div>
-              ))}
+              )}
+              <motion.div variants={fadeUp} className="glass-card p-5 sm:p-6">
+                <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-2">Source of truth</p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  All figures are computed live from PostgreSQL (backend <span className="font-mono text-[#E50914]">/datasets/global-analytics</span>) over verified public research data — never hardcoded, never fabricated.
+                </p>
+              </motion.div>
             </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Global Research Data */}
+      <section id="research" className="py-20 px-4 sm:px-8 md:px-12 bg-[#141414] border-t border-[#232323]">
+        <div className="max-w-[1600px] mx-auto">
+          <motion.div className="mb-10" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
+            <h2 className="section-title">Built on Real Global Data</h2>
+            <p className="section-subtitle">
+              Not a demo of invented readings — a research platform over verified public aquaculture datasets with full provenance.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {RESEARCH_HEADLINE.map((item, i) => (
+              <motion.div
+                key={i}
+                className="glass-card-hover p-6 sm:p-8 hover:border-[#E50914]/50 group"
+                initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i}
+              >
+                <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">{item.icon}</div>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-3 uppercase tracking-wide">{item.title}</h3>
+                <p className="text-[#808080] leading-relaxed text-xs sm:text-sm">{item.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="flex justify-center mt-10">
+            <button
+              onClick={() => navigate('/datasets')}
+              className="px-8 py-4 bg-[#E50914] hover:bg-[#ff0f1b] text-white font-extrabold text-sm rounded shadow-xl shadow-[#E50914]/20 hover:scale-105 active:scale-95 transition-all duration-200 uppercase tracking-widest min-h-[44px]"
+            >
+              Explore the Research Registry
+            </button>
           </div>
         </div>
       </section>

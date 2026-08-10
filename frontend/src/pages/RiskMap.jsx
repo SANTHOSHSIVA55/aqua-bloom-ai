@@ -82,7 +82,7 @@ function MapView({ locations, selected, onSelect }) {
           <div style="font-weight:900;margin-bottom:6px;color:#E50914;font-size:13px;letter-spacing:0.5px;text-transform:uppercase;">${loc.name}</div>
           <div style="font-size:10px;color:#808080;margin-bottom:8px;text-transform:uppercase;font-weight:700;letter-spacing:1px;">${loc.dataset_name}</div>
           <div style="font-size:10px;color:#e5e5e5;font-weight:600;">📍 ${loc.country_name} · ${loc.location_type}</div>
-          ${loc.area_ha ? `<div style="font-size:10px;color:#e5e5e5;font-weight:600;margin-top:3px;">📐 ${loc.area_ha} ha</div>` : ''}
+          ${loc.area_ha && Number(loc.area_ha) > 0 ? `<div style="font-size:10px;color:#e5e5e5;font-weight:600;margin-top:3px;">📐 ${loc.area_ha} ha</div>` : ''}
         </div>`,
         { permanent: false, direction: 'top', opacity: 1, className: 'custom-tooltip' },
       )
@@ -205,7 +205,7 @@ export default function RiskMap() {
                     {[
                       ['📚', 'Dataset', selected.dataset_name],
                       ['🏷️', 'Type', selected.location_type],
-                      ['📐', 'Area', selected.area_ha ? `${selected.area_ha} ha` : '—'],
+                      ['📐', 'Area', selected.area_ha && Number(selected.area_ha) > 0 ? `${selected.area_ha} ha` : '—'],
                     ].map(([icon, k, v]) => (
                       <div key={k} className="flex justify-between items-center gap-3 border-b border-[#2f2f2f] pb-2 font-semibold">
                         <span className="text-slate-400 flex items-center gap-2 text-[10px] uppercase tracking-wider"><span>{icon}</span> {k}</span>
