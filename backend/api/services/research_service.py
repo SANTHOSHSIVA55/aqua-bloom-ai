@@ -20,6 +20,12 @@ from api.models.pond import Pond
 
 CANONICAL_FIELDS = ["temperature", "ph", "do", "nitrate", "phosphate", "turbidity", "salinity"]
 
+# Source datasets name parameters differently; map them onto the canonical
+# chart keys so the dashboard renders real values, not blanks.
+PARAMETER_ALIASES = {
+    "dissolved_oxygen": "do",
+}
+
 
 def is_research_pond(db: Session, pond_id: str) -> bool:
     return (
@@ -152,10 +158,11 @@ def _flatten(ts: datetime, rows: list) -> dict:
     reading: dict = {"timestamp": ts, "source": "research", "parameters": []}
     for row in rows:
         value = float(row.normalized_value) if row.normalized_value is not None else None
-        reading.setdefault(row.parameter, value)
+        key = PARAMETER_ALIASES.get(row.parameter, row.parameter)
+        reading.setdefault(key, value)
         reading["parameters"].append(
             {
-                "parameter": row.parameter,
+                "parameter": key,
                 "value": value,
                 "unit": row.normalized_unit,
                 "quality_status": row.quality_status,

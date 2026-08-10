@@ -142,3 +142,32 @@ def test_research_pond_latest(client, operator_headers):
     assert _as_naive(body["timestamp"]) == (_TS0 + timedelta(hours=2)).replace(tzinfo=None)
     assert body["temperature"] == 27.5
     assert body["parameters"]
+
+
+def test_research_pond_aliases_dissolved_oxygen_to_do(client, operator_headers):
+    db = SessionLocal()
+    try:
+        pond = db.query(Pond).filter(Pond.external_id == "RP1").first()
+        dataset = pond.dataset
+        # Add a dissolved_oxygen observation (as Colombia/India name it) at the latest timestamp.
+        ts = _TS0 + timedelta(hours=2)
+        db.add(
+            TelemetryObservation(
+                dataset_id=dataset.id, pond_id=pond.id,
+                observed_at=ts, parameter="dissolved_oxygen",
+                original_value=Decimal("6.8"), original_unit="mg/L",
+                normalized_value=Decimal("6.8"), normalized_unit="mg/L",
+                quality_status="VALID",
+            )
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    pid = _seed_research_pond()
+    r = client.get("/sensor-data/latest", params={"pond_id": pid}, headers=operator_headers)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["do"] == 6.8
+    params = {p["parameter"]: p for p in body["parameters"]}
+    assert params["do"]["unit"] == "mg/L"
