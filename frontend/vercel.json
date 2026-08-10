@@ -3,6 +3,10 @@
     {
       "source": "/api/(.*)",
       "destination": "https://aqua-bloom-backend.vercel.app/$1"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
     }
   ]
 }

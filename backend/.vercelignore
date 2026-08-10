@@ -1,0 +1,7 @@
+venv/
+mig_test.db
+test_ci.db
+*.db
+.pytest_cache/
+__pycache__/
+*.pyc
