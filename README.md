@@ -28,7 +28,8 @@ The Login page includes one-click fill buttons for these accounts. Admins can re
 | :--- | :---: | :--- |
 | **📺 Frontend UI** | ![Vercel Deployment](https://img.shields.io/badge/Vercel-000000?style=flat&logo=vercel&logoColor=white) | 🚀 [aqua-bloom-v2.vercel.app](https://aqua-bloom-v2.vercel.app) |
 | **⚙️ Backend API** | ![FastAPI Deployment](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white) | ⚡ [aqua-bloom-backend.vercel.app](https://aqua-bloom-backend.vercel.app) |
-| **📚 API Docs** | ![Swagger UI](https://img.shields.io/badge/Swagger-85EA2D?style=flat&logo=swagger&logoColor=black) | 📖 [aqua-bloom-backend.vercel.app/docs](https://aqua-bloom-backend.vercel.app/docs) |
+
+> Swagger UI is disabled in production (`ENVIRONMENT=production`); run the backend locally or with `ENVIRONMENT=development` to view `/docs`.
 
 ---
 
