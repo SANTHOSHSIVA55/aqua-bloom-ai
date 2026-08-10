@@ -24,7 +24,7 @@ class PondData(Base, UUIDPrimaryKeyMixin):
     __table_args__ = (
         CheckConstraint("temperature >= -5 AND temperature <= 50", name="ck_pond_data_temperature"),
         CheckConstraint("ph >= 0 AND ph <= 14", name="ck_pond_data_ph"),
-        CheckConstraint("do >= 0 AND do <= 30", name="ck_pond_data_do"),
+        CheckConstraint('"do" >= 0 AND "do" <= 30', name="ck_pond_data_do"),
         CheckConstraint("nitrate >= 0 AND nitrate <= 100", name="ck_pond_data_nitrate"),
         CheckConstraint("phosphate >= 0 AND phosphate <= 10", name="ck_pond_data_phosphate"),
         CheckConstraint("turbidity >= 0 AND turbidity <= 1000", name="ck_pond_data_turbidity"),

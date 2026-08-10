@@ -7,3 +7,6 @@ __pycache__/
 aquabloom.db
 *.db
 .pytest_cache/
+
+.vercel
+.env*

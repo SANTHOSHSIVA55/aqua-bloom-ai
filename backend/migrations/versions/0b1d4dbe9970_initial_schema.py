@@ -117,7 +117,7 @@ def upgrade() -> None:
     sa.Column('source', sa.String(length=20), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
     sa.Column('id', sa.String(length=36), nullable=False),
-    sa.CheckConstraint('do >= 0 AND do <= 30', name='ck_pond_data_do'),
+    sa.CheckConstraint('"do" >= 0 AND "do" <= 30', name='ck_pond_data_do'),
     sa.CheckConstraint('nitrate >= 0 AND nitrate <= 100', name='ck_pond_data_nitrate'),
     sa.CheckConstraint('ph >= 0 AND ph <= 14', name='ck_pond_data_ph'),
     sa.CheckConstraint('phosphate >= 0 AND phosphate <= 10', name='ck_pond_data_phosphate'),

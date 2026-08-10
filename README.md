@@ -27,8 +27,8 @@ The Login page includes one-click fill buttons for these accounts. Admins can re
 | Component | Status | Production Link |
 | :--- | :---: | :--- |
 | **📺 Frontend UI** | ![Vercel Deployment](https://img.shields.io/badge/Vercel-000000?style=flat&logo=vercel&logoColor=white) | 🚀 [aqua-bloom-v2.vercel.app](https://aqua-bloom-v2.vercel.app) |
-| **⚙️ Backend API** | ![FastAPI Deployment](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white) | ⚡ [backend-liard-one-27.vercel.app](https://backend-liard-one-27.vercel.app) |
-| **📚 API Docs** | ![Swagger UI](https://img.shields.io/badge/Swagger-85EA2D?style=flat&logo=swagger&logoColor=black) | 📖 [backend-liard-one-27.vercel.app/docs](https://backend-liard-one-27.vercel.app/docs) |
+| **⚙️ Backend API** | ![FastAPI Deployment](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white) | ⚡ [aqua-bloom-backend.vercel.app](https://aqua-bloom-backend.vercel.app) |
+| **📚 API Docs** | ![Swagger UI](https://img.shields.io/badge/Swagger-85EA2D?style=flat&logo=swagger&logoColor=black) | 📖 [aqua-bloom-backend.vercel.app/docs](https://aqua-bloom-backend.vercel.app/docs) |
 
 ---
 
@@ -192,8 +192,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs backend `pytest` + frontend `bu
 
 ## 🚀 Deployment
 
-- **Frontend**: `cd frontend && vercel --prod`. Configure `VITE_API_URL` to the deployed backend origin.
-- **Backend**: `cd backend && vercel --prod`. FastAPI runs as a serverless function; use a managed Postgres and set `DATABASE_URL`/`JWT_SECRET` as env vars.
+- **Frontend** (`aqua-bloom-v2.vercel.app`): `cd frontend && vercel deploy --prod`. The app calls the API same-origin via `/api` — `frontend/vercel.json` rewrites `/api/(.*)` → `https://aqua-bloom-backend.vercel.app/$1`.
+- **Backend** (`aqua-bloom-backend.vercel.app`): `cd backend && vercel deploy --prod`. FastAPI runs as a serverless function. Env vars: `DATABASE_URL` (Neon Postgres, provisioned via the Vercel Neon marketplace integration), `JWT_SECRET`, `CORS_ORIGINS=https://aqua-bloom-v2.vercel.app`, `ENVIRONMENT=production`, `SEED_DEMO_DATA=true`. Tables are created and demo data seeded automatically on cold start; Alembic migrations live in `backend/migrations/`.
 
 ---
 
