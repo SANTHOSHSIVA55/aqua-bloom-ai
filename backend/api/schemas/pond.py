@@ -38,9 +38,15 @@ class PondOut(BaseModel):
 
 
 class PondStatusOut(PondOut):
-    """Pond enriched with the latest telemetry and a live risk score."""
+    """Pond enriched with latest telemetry + live risk (demo) or research provenance stats."""
 
     latest: TelemetryOut | None = None
     bloom_probability: float | None = None
     risk_level: str | None = None
     last_updated: datetime | None = None
+    data_type: str = "demo"
+    dataset_id: str | None = None
+    dataset_name: str | None = None
+    observation_count: int | None = None
+    first_observed_at: datetime | None = None
+    last_observed_at: datetime | None = None

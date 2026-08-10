@@ -40,3 +40,33 @@ class TelemetryList(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class ResearchParameter(BaseModel):
+    parameter: str
+    value: float | None = None
+    unit: str | None = None
+    quality_status: str | None = None
+
+
+class ResearchTelemetryOut(BaseModel):
+    """A flattened research observation: canonical params present as keys,
+    plus the full per-parameter provenance (value, unit, quality)."""
+
+    timestamp: datetime | None = None
+    temperature: float | None = None
+    ph: float | None = None
+    do: float | None = None
+    nitrate: float | None = None
+    phosphate: float | None = None
+    turbidity: float | None = None
+    salinity: float | None = None
+    source: str = "research"
+    parameters: list[ResearchParameter] = []
+
+
+class ResearchTelemetryList(BaseModel):
+    readings: list[ResearchTelemetryOut]
+    total: int
+    limit: int
+    offset: int

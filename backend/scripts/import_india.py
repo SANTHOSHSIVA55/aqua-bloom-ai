@@ -89,10 +89,12 @@ def main() -> None:
 
         # One location + pond per unique pond_id, preserving the source id.
         pond_ids = sorted(df["pond_id"].dropna().unique().tolist())
+        loc_by_pid = {}
+        pond_by_pid = {}
         for pid in pond_ids:
             sub = df[df["pond_id"] == pid]
             region = sub["region"].dropna().iloc[0] if sub["region"].notna().any() else "Andhra Pradesh"
-            upsert_location(
+            loc_by_pid[pid] = upsert_location(
                 db, dataset,
                 name=pid,
                 original_id=pid,
@@ -100,7 +102,7 @@ def main() -> None:
                 region=region,
                 description=f"ARA program pond {pid} ({region}).",
             )
-            upsert_pond(db, dataset, name=pid, external_id=pid, location=region)
+            pond_by_pid[pid] = upsert_pond(db, dataset, name=pid, external_id=pid, location=region)
 
         observations = []
         fish_observations = []
@@ -135,6 +137,8 @@ def main() -> None:
                     observations.append(
                         TelemetryObservation(
                             dataset_id=dataset.id,
+                            location_id=loc_by_pid[pid].id,
+                            pond_id=pond_by_pid[pid].id,
                             observed_at=ts,
                             parameter=param,
                             source_row_id=src_row,

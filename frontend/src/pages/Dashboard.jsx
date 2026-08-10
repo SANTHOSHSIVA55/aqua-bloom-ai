@@ -13,7 +13,7 @@ import ErrorState from '../components/ui/ErrorState'
 import EmptyState from '../components/ui/EmptyState'
 import { usePonds, useTelemetry, useRecentAlerts } from '../hooks/queries'
 import { paramHealth, riskLevel, riskStyle } from '../utils/risk'
-import { formatHourLabel, formatRelative } from '../utils/format'
+import { formatHourLabel, formatNumber, formatRelative } from '../utils/format'
 
 const METRIC_DEFS = [
   { key: 'temperature', label: 'Temperature', icon: '🌡️', unit: '°C', decimals: 1, status: (v) => (v > 30 ? 'critical' : v >= 28 ? 'warning' : 'good') },
@@ -68,8 +68,9 @@ export default function Dashboard() {
   const { data: recentAlerts, isLoading: alertsLoading, isError: alertsError } = useRecentAlerts(5)
 
   const activePond = ponds?.find((p) => p.id === activePondId) || null
-  const bloomRisk = activePond?.bloom_probability ?? 0
-  const bloomLevel = riskLevel(bloomRisk)
+  const isResearch = activePond?.data_type === 'public_research'
+  const bloomRisk = isResearch ? null : (activePond?.bloom_probability ?? 0)
+  const bloomLevel = riskLevel(bloomRisk ?? 0)
   const bloomStyle = riskStyle(bloomLevel)
 
   const chartData = useMemo(() => {
@@ -80,6 +81,10 @@ export default function Dashboard() {
   }, [telemetry])
 
   const latest = chartData[chartData.length - 1] || null
+  const latestParams = useMemo(() => {
+    if (!latest?.parameters?.length) return {}
+    return Object.fromEntries(latest.parameters.map((p) => [p.parameter, p]))
+  }, [latest])
 
   const trends = useMemo(() => {
     const out = {}
@@ -88,7 +93,7 @@ export default function Dashboard() {
       const last = chartData[chartData.length - 1]
       METRIC_DEFS.forEach(({ key }) => {
         const base = Math.abs(first[key])
-        if (base === 0) {
+        if (base === 0 || base == null) {
           out[key] = 0
           return
         }
@@ -106,13 +111,14 @@ export default function Dashboard() {
       value: value === null || value === undefined ? null : value.toFixed(def.decimals),
       status: value === null ? 'good' : def.status(value),
       trend: trends[def.key] ?? null,
+      unit: isResearch && latestParams[def.key]?.unit ? latestParams[def.key].unit : def.unit,
     }
   })
 
   const radarData = latest
-    ? METRIC_DEFS.map((def) => ({
+    ? METRIC_DEFS.filter((def) => (isResearch ? latestParams[def.key] : true)).map((def) => ({
         metric: def.label,
-        value: paramHealth({ key: def.key, value: latest[def.key] }),
+        value: latest[def.key] == null ? 0 : paramHealth({ key: def.key, value: latest[def.key] }),
       }))
     : []
 
@@ -160,7 +166,13 @@ export default function Dashboard() {
       {!activePond && ponds?.length === 0 ? (
         <EmptyState icon="📡" title="No ponds connected" message="Create a pond or connect sensor telemetry to begin monitoring." />
       ) : !latest ? (
-        <EmptyState icon="📡" title="No telemetry recorded" message="This pond has no sensor readings yet. Ingest telemetry via POST /sensor-data." />
+        <EmptyState
+          icon="📡"
+          title="No observations recorded"
+          message={isResearch
+            ? 'This research pond has no timestamped observations in its dataset.'
+            : 'This pond has no sensor readings yet. Ingest telemetry via POST /sensor-data.'}
+        />
       ) : (
         <>
           {/* Netflix Billboard Style Banner */}
@@ -178,11 +190,26 @@ export default function Dashboard() {
               </div>
 
               <h1 className="text-[clamp(1.8rem,4vw,3rem)] font-black text-white uppercase tracking-tighter filter drop-shadow-md leading-none">
-                {activePond.name}: <span className={bloomStyle.text}>Bloom Matrix</span>
+                {activePond.name}:{' '}
+                <span className={isResearch ? 'text-yellow-400' : bloomStyle.text}>
+                  {isResearch ? 'Historical Observations' : 'Bloom Matrix'}
+                </span>
               </h1>
 
               <p className="text-slate-300 text-xs sm:text-sm md:text-base leading-relaxed max-w-xl font-medium">
-                Live telemetry stream from {activePond.location || 'deployed'} sensor arrays. Risk score {bloomRisk}% ({bloomStyle.label}) computed from real model inference.
+                {isResearch ? (
+                  <>
+                    Historical research observations from{' '}
+                    <span className="text-white font-bold">{activePond.dataset_name || 'a public dataset'}</span>{' '}
+                    at {activePond.location || 'a research site'}. Shown exactly as recorded in the published
+                    dataset — no live bloom risk is computed for historical data.
+                  </>
+                ) : (
+                  <>
+                    Live telemetry stream from {activePond.location || 'deployed'} sensor arrays. Risk score{' '}
+                    {bloomRisk}% ({bloomStyle.label}) computed from real model inference.
+                  </>
+                )}
               </p>
 
               <div className="flex flex-row flex-wrap gap-3 pt-2">
@@ -205,7 +232,9 @@ export default function Dashboard() {
           {/* Netflix Horizontal Row Slider */}
           <div className="space-y-3">
             <div className="flex items-center justify-between border-l-4 border-[#E50914] pl-4">
-              <h2 className="text-sm sm:text-base font-bold uppercase tracking-wider text-white">Live Telemetry Streams</h2>
+              <h2 className="text-sm sm:text-base font-bold uppercase tracking-wider text-white">
+                {isResearch ? 'Historical Observation Streams' : 'Live Telemetry Streams'}
+              </h2>
               <span className="text-[10px] font-bold text-[#808080] uppercase">Scroll Row →</span>
             </div>
 
@@ -257,23 +286,47 @@ export default function Dashboard() {
               </div>
 
               <h2 className="text-xs sm:text-sm font-extrabold text-white tracking-wider uppercase absolute top-6 sm:top-8 left-6 sm:left-8 border-l-3 border-[#E50914] pl-3">
-                Threat Level
+                {isResearch ? 'Risk Assessment' : 'Threat Level'}
               </h2>
 
-              <div className="mt-8 scale-100 w-full flex items-center justify-center">
-                <RiskGauge probability={bloomRisk} size={220} />
-              </div>
+              {isResearch ? (
+                <div className="flex flex-col items-center justify-center gap-4 py-8">
+                  <div className="w-[220px] h-[220px] rounded-full border-4 border-dashed border-yellow-500/40 flex flex-col items-center justify-center text-center bg-yellow-500/5">
+                    <span className="text-4xl mb-2">🕰️</span>
+                    <p className="text-[10px] font-extrabold text-yellow-400 uppercase tracking-widest px-6">
+                      Historical Data
+                    </p>
+                    <p className="text-[9px] text-slate-400 font-medium mt-1 px-6">
+                      No live bloom score — this pond's record is static research data
+                    </p>
+                  </div>
+                  <div className="mt-2 px-5 py-3 rounded border border-yellow-500/40 bg-yellow-500/10 w-full text-center">
+                    <p className="font-extrabold text-xs sm:text-sm tracking-widest uppercase text-yellow-300">
+                      Not risk-scored
+                    </p>
+                    <p className="text-[10px] mt-1 font-bold text-slate-400">
+                      Charts below show observations exactly as recorded in the source dataset.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="mt-8 scale-100 w-full flex items-center justify-center">
+                    <RiskGauge probability={bloomRisk} size={220} />
+                  </div>
 
-              <div className={`mt-6 px-5 py-3 rounded border w-full text-center shadow-lg transition-all ${bloomStyle.border} ${bloomStyle.bg}`}>
-                <p className={`font-extrabold text-xs sm:text-sm tracking-widest uppercase ${bloomStyle.text}`}>
-                  {bloomStyle.label}
-                </p>
-                <p className="text-[10px] mt-1 font-bold opacity-80">
-                  {bloomLevel === 'low' ? 'No immediate action required'
-                    : bloomLevel === 'medium' ? 'Increase aeration suggested'
-                    : 'Activate mitigation protocol'}
-                </p>
-              </div>
+                  <div className={`mt-6 px-5 py-3 rounded border w-full text-center shadow-lg transition-all ${bloomStyle.border} ${bloomStyle.bg}`}>
+                    <p className={`font-extrabold text-xs sm:text-sm tracking-widest uppercase ${bloomStyle.text}`}>
+                      {bloomStyle.label}
+                    </p>
+                    <p className="text-[10px] mt-1 font-bold opacity-80">
+                      {bloomLevel === 'low' ? 'No immediate action required'
+                        : bloomLevel === 'medium' ? 'Increase aeration suggested'
+                        : 'Activate mitigation protocol'}
+                    </p>
+                  </div>
+                </>
+              )}
             </motion.div>
 
             {/* Telemetry History Chart */}
@@ -288,7 +341,11 @@ export default function Dashboard() {
                   <h2 className="text-xs sm:text-sm font-extrabold text-white tracking-wider uppercase border-l-3 border-[#E50914] pl-3">
                     Telemetry History
                   </h2>
-                  <p className="text-[10px] text-[#808080] font-medium mt-1">Recent sensor datalog · {telemetry?.total ?? 0} points available</p>
+                  <p className="text-[10px] text-[#808080] font-medium mt-1">
+                    {isResearch
+                      ? `Historical observation record · ${formatNumber(telemetry?.total ?? 0)} observations available`
+                      : `Recent sensor datalog · ${telemetry?.total ?? 0} points available`}
+                  </p>
                 </div>
                 <div className="flex gap-1 bg-black p-1 rounded border border-[#2f2f2f] flex-wrap w-fit">
                   {chartOptions.map((c) => (

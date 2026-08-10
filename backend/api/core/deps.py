@@ -52,7 +52,11 @@ def require_roles(*roles: str):
 
 
 def accessible_pond_ids(db: Session, user: User) -> list[str]:
-    """Ponds the user is allowed to read: owned, assigned, or all for admins."""
+    """Ponds the user is allowed to read: owned, assigned, or all for admins.
+
+    Research ponds (``data_type='public_research'``) come from public datasets,
+    so every authenticated user can read them.
+    """
     if user.role == ROLE_ADMIN:
         return [row[0] for row in db.execute(select(Pond.id)).all()]
     ids = [row[0] for row in db.execute(select(Pond.id).where(Pond.owner_id == user.id)).all()]
@@ -60,6 +64,12 @@ def accessible_pond_ids(db: Session, user: User) -> list[str]:
         row[0]
         for row in db.execute(
             select(PondOperator.pond_id).where(PondOperator.user_id == user.id)
+        ).all()
+    ]
+    ids += [
+        row[0]
+        for row in db.execute(
+            select(Pond.id).where(Pond.data_type == "public_research")
         ).all()
     ]
     return list(dict.fromkeys(ids))
@@ -73,7 +83,11 @@ def ensure_pond_accessible(db: Session, user: User, pond_id: str) -> Pond:
             select(Pond)
             .where(
                 Pond.id == pond_id,
-                or_(Pond.owner_id == user.id, Pond.id.in_(select(PondOperator.pond_id).where(PondOperator.user_id == user.id))),
+                or_(
+                    Pond.owner_id == user.id,
+                    Pond.id.in_(select(PondOperator.pond_id).where(PondOperator.user_id == user.id)),
+                    Pond.data_type == "public_research",
+                ),
             )
         )
     if pond is None:
