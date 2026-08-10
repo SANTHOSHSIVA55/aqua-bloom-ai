@@ -12,6 +12,7 @@ const navLinks = [
   { path: '/map', label: 'Geo-Network' },
   { path: '/analytics', label: 'Intelligence' },
   { path: '/alerts', label: 'Event Log' },
+  { path: '/datasets', label: 'Research Data' },
 ]
 
 const ROLE_LABELS = {

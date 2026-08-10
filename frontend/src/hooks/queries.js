@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   alertsApi,
   analyticsApi,
+  datasetsApi,
   forecastApi,
   pondsApi,
   predictionApi,
@@ -23,6 +24,10 @@ export const queryKeys = {
   seasonal: ['analytics', 'seasonal'],
   correlations: ['analytics', 'correlations'],
   recentAlerts: ['analytics', 'recent-alerts'],
+  datasets: ['datasets'],
+  dataset: (id) => ['datasets', id],
+  mapLocations: ['datasets', 'map-locations'],
+  globalAnalytics: ['datasets', 'global-analytics'],
   health: ['system', 'health'],
 }
 
@@ -91,6 +96,26 @@ export function useRecentAlerts(limit = 5) {
 
 export function useHealth() {
   return useQuery({ queryKey: queryKeys.health, queryFn: systemApi.health, staleTime: 60_000 })
+}
+
+export function useDatasets() {
+  return useQuery({ queryKey: queryKeys.datasets, queryFn: datasetsApi.list })
+}
+
+export function useDataset(datasetId) {
+  return useQuery({
+    queryKey: queryKeys.dataset(datasetId),
+    queryFn: () => datasetsApi.get(datasetId),
+    enabled: Boolean(datasetId),
+  })
+}
+
+export function useMapLocations() {
+  return useQuery({ queryKey: queryKeys.mapLocations, queryFn: datasetsApi.mapLocations })
+}
+
+export function useGlobalAnalytics() {
+  return useQuery({ queryKey: queryKeys.globalAnalytics, queryFn: datasetsApi.globalAnalytics })
 }
 
 export function usePatchAlert() {

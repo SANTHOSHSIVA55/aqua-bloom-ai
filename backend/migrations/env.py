@@ -9,6 +9,7 @@ from api.core.database import Base
 # Import all models so they register on Base.metadata.
 from api.models import (  # noqa: F401
     alert,
+    dataset,
     pond,
     prediction,
     telemetry,

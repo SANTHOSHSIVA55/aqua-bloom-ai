@@ -9,6 +9,8 @@ import Loading from './components/ui/Loading'
 
 const LandingPage = lazy(() => import('./pages/LandingPage'))
 const Login = lazy(() => import('./pages/Login'))
+const Datasets = lazy(() => import('./pages/Datasets'))
+const DatasetDetail = lazy(() => import('./pages/DatasetDetail'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Prediction = lazy(() => import('./pages/Prediction'))
 const Forecast = lazy(() => import('./pages/Forecast'))
@@ -60,6 +62,8 @@ export default function App() {
             <Routes>
               <Route path="/" element={withSuspense(<LandingPage />)} />
               <Route path="/login" element={withSuspense(<Login />)} />
+              <Route path="/datasets" element={withSuspense(<Datasets />)} />
+              <Route path="/datasets/:id" element={withSuspense(<DatasetDetail />)} />
 
               <Route
                 element={

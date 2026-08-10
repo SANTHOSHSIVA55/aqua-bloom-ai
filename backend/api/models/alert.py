@@ -26,6 +26,10 @@ class Alert(Base, UUIDPrimaryKeyMixin):
     )
 
     pond_id: Mapped[str | None] = mapped_column(ForeignKey("ponds.id", ondelete="CASCADE"), nullable=True)
+    dataset_id: Mapped[str | None] = mapped_column(ForeignKey("datasets.id", ondelete="SET NULL"), nullable=True)
+    telemetry_observation_id: Mapped[str | None] = mapped_column(
+        ForeignKey("telemetry_observations.id", ondelete="SET NULL"), nullable=True
+    )
     alert_type: Mapped[str] = mapped_column(String(50), nullable=False)
     level: Mapped[str] = mapped_column(String(10), nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
@@ -37,6 +41,7 @@ class Alert(Base, UUIDPrimaryKeyMixin):
     )
 
     pond = relationship("Pond")
+    dataset = relationship("Dataset")
 
 
 class Notification(Base, UUIDPrimaryKeyMixin):

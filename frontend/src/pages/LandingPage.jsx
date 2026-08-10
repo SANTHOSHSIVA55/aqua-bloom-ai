@@ -157,6 +157,12 @@ export default function LandingPage() {
             >
               <span className="text-base">▶</span> Mission Control
             </button>
+            <button 
+              onClick={() => navigate('/datasets')} 
+              className="btn-netflix-info hover:scale-105 transition-transform min-h-[44px] text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3"
+            >
+              <span className="text-base">🌍</span> Global Research Data
+            </button>
             <a 
               href="#features" 
               className="btn-netflix-info hover:scale-105 transition-transform min-h-[44px] text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3"

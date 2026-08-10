@@ -20,6 +20,11 @@ class Prediction(Base, UUIDPrimaryKeyMixin):
     pond_data_id: Mapped[str | None] = mapped_column(
         ForeignKey("pond_data.id", ondelete="SET NULL"), nullable=True, index=True
     )
+    dataset_id: Mapped[str | None] = mapped_column(ForeignKey("datasets.id", ondelete="SET NULL"), nullable=True)
+    telemetry_observation_id: Mapped[str | None] = mapped_column(
+        ForeignKey("telemetry_observations.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    input_features: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     bloom_probability: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False)
     risk_level: Mapped[str] = mapped_column(String(10), nullable=False)
     growth_rate: Mapped[Decimal | None] = mapped_column(Numeric(5, 3), nullable=True)
@@ -32,12 +37,14 @@ class Prediction(Base, UUIDPrimaryKeyMixin):
 
     pond = relationship("Pond")
     pond_data = relationship("PondData")
+    dataset = relationship("Dataset")
 
 
 class Forecast(Base, UUIDPrimaryKeyMixin):
     __tablename__ = "forecasts"
 
     pond_id: Mapped[str | None] = mapped_column(ForeignKey("ponds.id", ondelete="SET NULL"), nullable=True)
+    dataset_id: Mapped[str | None] = mapped_column(ForeignKey("datasets.id", ondelete="SET NULL"), nullable=True)
     generated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     horizon_hours: Mapped[int] = mapped_column(nullable=False)
     model_used: Mapped[str] = mapped_column(String(50), nullable=False, default="deterministic-v1")

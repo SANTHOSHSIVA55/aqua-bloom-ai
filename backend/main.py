@@ -13,16 +13,17 @@ from api.core.database import Base, engine
 from api.core.exceptions import AppError
 from api.core.logging import RequestIDMiddleware
 from api.core.rate_limit import limiter
-from api.routes import alerts, analytics, auth, forecast, health, ponds, predictions, sensor_data, simulation
+from api.routes import alerts, analytics, auth, datasets, forecast, health, ponds, predictions, sensor_data, simulation
 
 # Ensure models are registered with Base.metadata before create_all.
 from api.models import alert as _alert  # noqa: F401
+from api.models import dataset as _dataset  # noqa: F401
 from api.models import pond as _pond  # noqa: F401
 from api.models import prediction as _prediction  # noqa: F401
 from api.models import telemetry as _telemetry  # noqa: F401
 from api.models import user as _user  # noqa: F401
 
-ROUTES = ["/auth", "/ponds", "/sensor-data", "/predictions", "/forecast", "/simulation", "/alerts", "/analytics"]
+ROUTES = ["/auth", "/ponds", "/sensor-data", "/predictions", "/forecast", "/simulation", "/alerts", "/analytics", "/datasets"]
 
 
 def create_app() -> FastAPI:
@@ -89,6 +90,7 @@ def create_app() -> FastAPI:
     app.include_router(simulation.router)
     app.include_router(alerts.router)
     app.include_router(analytics.router)
+    app.include_router(datasets.router)
     app.include_router(health.router)
 
     @app.get("/")

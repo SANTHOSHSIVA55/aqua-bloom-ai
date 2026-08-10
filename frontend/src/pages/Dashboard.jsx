@@ -7,6 +7,7 @@ import {
 } from 'recharts'
 import RiskGauge from '../components/charts/RiskGauge'
 import PondSelector from '../components/dashboard/PondSelector'
+import DataModeSelector from '../components/datasets/DataModeSelector'
 import Loading from '../components/ui/Loading'
 import ErrorState from '../components/ui/ErrorState'
 import EmptyState from '../components/ui/EmptyState'
@@ -59,6 +60,7 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const [pondId, setPondId] = useState(null)
   const [selectedChart, setSelectedChart] = useState('temperature')
+  const [dataMode, setDataMode] = useState('global_research')
 
   const { data: ponds, isLoading: pondsLoading, isError: pondsError, error: pondsErr, refetch: refetchPonds } = usePonds()
   const activePondId = pondId ?? ponds?.[0]?.id ?? null
@@ -137,8 +139,23 @@ export default function Dashboard() {
           <h1 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter filter drop-shadow-md">Mission Control</h1>
           <p className="text-[#808080] text-xs mt-2 font-medium tracking-wide uppercase">Live Telemetry · ML Risk · Alert Network</p>
         </div>
-        {ponds?.length > 0 && <PondSelector value={activePondId} onChange={setPondId} />}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <DataModeSelector value={dataMode} onChange={setDataMode} />
+          {ponds?.length > 0 && <PondSelector value={activePondId} onChange={setPondId} />}
+        </div>
       </div>
+
+      {dataMode === 'live_sensors' && (
+        <div className="flex items-center gap-3 bg-black/40 border border-[#2f2f2f] rounded p-4">
+          <span className="text-2xl">📡</span>
+          <div>
+            <p className="text-xs font-extrabold text-white uppercase tracking-wider">No live sensors connected</p>
+            <p className="text-[10px] text-slate-400 mt-1 font-medium">
+              The ponds below are demo/simulated telemetry. Connect real sensor streams to see live data here.
+            </p>
+          </div>
+        </div>
+      )}
 
       {!activePond && ponds?.length === 0 ? (
         <EmptyState icon="📡" title="No ponds connected" message="Create a pond or connect sensor telemetry to begin monitoring." />

@@ -109,6 +109,21 @@ export const analyticsApi = {
   },
 }
 
+export const datasetsApi = {
+  list() {
+    return api.get('/datasets/').then((res) => res.data)
+  },
+  get(datasetId) {
+    return api.get(`/datasets/${datasetId}`).then((res) => res.data)
+  },
+  mapLocations() {
+    return api.get('/datasets/map-locations').then((res) => res.data)
+  },
+  globalAnalytics() {
+    return api.get('/datasets/global-analytics').then((res) => res.data)
+  },
+}
+
 export const systemApi = {
   health() {
     return api.get('/health/').then((res) => res.data)

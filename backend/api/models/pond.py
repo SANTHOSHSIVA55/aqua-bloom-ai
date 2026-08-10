@@ -31,6 +31,9 @@ class Pond(Base, UUIDPrimaryKeyMixin):
     area_ha: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
     species: Mapped[str | None] = mapped_column(String(100), nullable=True)
     owner_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    dataset_id: Mapped[str | None] = mapped_column(ForeignKey("datasets.id", ondelete="SET NULL"), nullable=True)
+    external_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    data_type: Mapped[str] = mapped_column(String(20), nullable=False, default="demo")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -39,6 +42,7 @@ class Pond(Base, UUIDPrimaryKeyMixin):
     owner = relationship("User", backref="owned_ponds")
     operators = relationship("PondOperator", back_populates="pond", cascade="all, delete-orphan")
     telemetry = relationship("PondData", back_populates="pond", cascade="all, delete-orphan")
+    dataset = relationship("Dataset", back_populates="ponds")
 
 
 class PondOperator(Base, UUIDPrimaryKeyMixin):
